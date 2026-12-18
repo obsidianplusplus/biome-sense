@@ -1,0 +1,122 @@
+package io.biomesense.engine;
+
+import org.bukkit.configuration.file.FileConfiguration;
+
+/**
+ * Immutable tuning parameters for {@link BiomeSenseEngine}.
+ */
+public record SenseEngineConfig(
+        int pulseTicks,
+        double surroundSampleRadius,
+        long baseDwellMs,
+        long transientCorridorDwellMs,
+        double minPenetrationBlocks,
+        int minSurroundConsensus,
+        int subterraneanMaxOpenSkyLight,
+        double localTurfRadiusBlocks,
+        long pingPongQuietWindowMs,
+        double homecomingDistanceBlocks,
+        long homecomingAwayMs,
+        double highSpeedThresholdBps,
+        long landingSettleMs,
+        long combatQuietMs,
+        long miningBuildingFocusMs,
+        double fatigueDecayTauMs,
+        double cinematicFatigueCost,
+        double whisperFatigueCost,
+        double cinematicFatigueCeiling,
+        double whisperFatigueCeiling,
+        boolean sightseeingEnabled,
+        double sightseeingMaxSpeedBps,
+        double sightseeingAccumulatedYawDeg,
+        long sightseeingMinUnannouncedMs,
+        boolean toolPeekEnabled,
+        boolean skyGazeGestureEnabled,
+        long skyGazeHoldMs,
+        long skyGazeCooldownMs,
+        boolean soundEnabled,
+        double masterVolumeScale,
+        boolean particlesEnabled,
+        long titleFadeInMs,
+        long titleStayMs,
+        long titleFadeOutMs
+) {
+    public static SenseEngineConfig defaults() {
+        return new SenseEngineConfig(
+                5,
+                3.0,
+                1500L,
+                4200L,
+                3.5,
+                3,
+                12,
+                88.0,
+                120_000L,
+                180.0,
+                180_000L,
+                10.5,
+                900L,
+                6500L,
+                2800L,
+                36_000.0,
+                0.55,
+                0.20,
+                0.62,
+                0.88,
+                true,
+                1.35,
+                78.0,
+                25_000L,
+                true,
+                true,
+                800L,
+                5000L,
+                true,
+                1.0,
+                true,
+                550L,
+                2150L,
+                950L
+        );
+    }
+
+    public static SenseEngineConfig fromBukkitConfig(FileConfiguration cfg) {
+        SenseEngineConfig d = defaults();
+        return new SenseEngineConfig(
+                Math.max(2, cfg.getInt("sampling.pulse-ticks", d.pulseTicks())),
+                Math.max(1.0, cfg.getDouble("sampling.surround-sample-radius", d.surroundSampleRadius())),
+                Math.max(250L, cfg.getLong("stability.base-dwell-ms", d.baseDwellMs())),
+                Math.max(500L, cfg.getLong("stability.transient-corridor-dwell-ms", d.transientCorridorDwellMs())),
+                Math.max(0.0, cfg.getDouble("stability.min-penetration-blocks", d.minPenetrationBlocks())),
+                Math.clamp(cfg.getInt("stability.min-surround-consensus", d.minSurroundConsensus()), 1, 5),
+                Math.clamp(cfg.getInt("stability.subterranean-max-open-sky-light", d.subterraneanMaxOpenSkyLight()), 0, 15),
+                Math.max(16.0, cfg.getDouble("memory.local-turf-radius-blocks", d.localTurfRadiusBlocks())),
+                Math.max(5_000L, cfg.getLong("memory.ping-pong-quiet-window-ms", d.pingPongQuietWindowMs())),
+                Math.max(32.0, cfg.getDouble("memory.homecoming-distance-blocks", d.homecomingDistanceBlocks())),
+                Math.max(15_000L, cfg.getLong("memory.homecoming-away-ms", d.homecomingAwayMs())),
+                Math.max(4.0, cfg.getDouble("transit.high-speed-threshold-bps", d.highSpeedThresholdBps())),
+                Math.max(200L, cfg.getLong("transit.landing-settle-ms", d.landingSettleMs())),
+                Math.max(0L, cfg.getLong("context-avoidance.combat-quiet-ms", d.combatQuietMs())),
+                Math.max(0L, cfg.getLong("context-avoidance.mining-building-focus-ms", d.miningBuildingFocusMs())),
+                Math.max(5_000.0, cfg.getDouble("fatigue.decay-tau-ms", d.fatigueDecayTauMs())),
+                Math.max(0.0, cfg.getDouble("fatigue.cinematic-cost", d.cinematicFatigueCost())),
+                Math.max(0.0, cfg.getDouble("fatigue.whisper-cost", d.whisperFatigueCost())),
+                Math.clamp(cfg.getDouble("fatigue.cinematic-ceiling", d.cinematicFatigueCeiling()), 0.1, 2.0),
+                Math.clamp(cfg.getDouble("fatigue.whisper-ceiling", d.whisperFatigueCeiling()), 0.1, 2.0),
+                cfg.getBoolean("intent.sightseeing-enabled", d.sightseeingEnabled()),
+                Math.max(0.1, cfg.getDouble("intent.sightseeing-max-speed-bps", d.sightseeingMaxSpeedBps())),
+                Math.max(25.0, cfg.getDouble("intent.sightseeing-accumulated-yaw-deg", d.sightseeingAccumulatedYawDeg())),
+                Math.max(5_000L, cfg.getLong("intent.sightseeing-min-unannounced-ms", d.sightseeingMinUnannouncedMs())),
+                cfg.getBoolean("intent.tool-peek-enabled", d.toolPeekEnabled()),
+                cfg.getBoolean("intent.sky-gaze-gesture-enabled", d.skyGazeGestureEnabled()),
+                Math.max(250L, cfg.getLong("intent.sky-gaze-hold-ms", d.skyGazeHoldMs())),
+                Math.max(1_000L, cfg.getLong("intent.sky-gaze-cooldown-ms", d.skyGazeCooldownMs())),
+                cfg.getBoolean("presentation.sound-enabled", d.soundEnabled()),
+                Math.clamp(cfg.getDouble("presentation.master-volume-scale", d.masterVolumeScale()), 0.0, 2.0),
+                cfg.getBoolean("presentation.particles-enabled", d.particlesEnabled()),
+                Math.max(0L, cfg.getLong("presentation.title-fade-in-ms", d.titleFadeInMs())),
+                Math.max(250L, cfg.getLong("presentation.title-stay-ms", d.titleStayMs())),
+                Math.max(0L, cfg.getLong("presentation.title-fade-out-ms", d.titleFadeOutMs()))
+        );
+    }
+}

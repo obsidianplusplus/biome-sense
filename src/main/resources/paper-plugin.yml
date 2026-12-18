@@ -1,0 +1,15 @@
+name: BiomeSense
+version: '${version}'
+main: io.biomesense.BiomeSensePlugin
+description: Intent-aware, anti-fatigue sensory biome presence system for Paper 26.4.1
+api-version: '26.4.1'
+authors:
+  - BiomeSense
+folia-supported: true
+permissions:
+  biomesense.use:
+    description: Allows players to view and customize personal biome sensory cues
+    default: true
+  biomesense.admin:
+    description: Allows admins to export biome registries, preview biomes, debug telemetry, and reload config
+    default: op

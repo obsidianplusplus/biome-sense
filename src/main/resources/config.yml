@@ -1,0 +1,81 @@
+# ============================================================================
+# BiomeSense - 意图感知型群系感官呈现系统 (Paper 26.4.1 / Java 25)
+# 核心设计哲学：「玩家想看时自然浮现，往返穿梭与专注时绝不打扰」
+# ============================================================================
+
+sampling:
+  # 每个玩家感知脉冲间隔（单位：tick，5 ticks = 250ms，轻量且支持静止驻留检测）
+  pulse-ticks: 5
+  # 周围共识采样半径（水平格数：检测正前/正后/左/右 + 中心共 5 点，过滤锯齿状碎片边界）
+  surround-sample-radius: 3.0
+
+stability:
+  # 普通步行进入新群系的最小驻留确认时间（毫秒）
+  base-dwell-ms: 1500
+  # 穿过河流/沙滩/石岸等狭窄过渡带时的延长驻留时间（毫秒）
+  # 跑步横穿河流绝不弹窗；但若停在河边钓鱼或顺流划船超过此时间，则轻柔提示
+  transient-corridor-dwell-ms: 4200
+  # 深入边界最小确认位移（格），若驻留足够久并驻足欣赏也可确认
+  min-penetration-blocks: 3.5
+  # 至少需要 5 个周围采样点中有几个属于目标群系才视为真正踏入（防边缘蹭角）
+  min-surround-consensus: 3
+  # 地下群系（26.4 冰晶洞窟 / 26.2 硫磺洞窟 / 深暗之域 / 繁茂洞窟 / 溶洞）地表防穿透天空光阈值
+  # 当头顶完全露天且天空光照 >= 此值时，抑制浅层地下群系在地表误触发
+  subterranean-max-open-sky-light: 12
+
+memory:
+  # 局域往返记忆半径（格）：在此半径内 A <-> B 来回走动视为同一片活动领地（如建房/种地/拉扯怪物）
+  local-turf-radius-blocks: 88.0
+  # 局域记忆保持窗口（毫秒）：在此时间内回到刚刚待过的群系，完全静默
+  ping-pong-quiet-window-ms: 120000
+  # 「远行归来」重置距离（格）与时间（毫秒）：离开某群系足够远且足够久后归来，重新赋予归乡呈现感
+  homecoming-distance-blocks: 180.0
+  homecoming-away-ms: 180000
+
+transit:
+  # 高速过境判定速度（格/秒）：鞘翅滑翔、创造疾飞、冰船/高速坐骑掠过多个群系时自动进入过境静默态
+  high-speed-threshold-bps: 10.5
+  # 从高速过境减速停驻/落地后的稳定确认时间（毫秒）：一落地即刻优雅浮现目的地群系
+  landing-settle-ms: 900
+
+context-avoidance:
+  # 战斗静默窗口（毫秒）：受伤或攻击生物后暂停中央弹窗，脱战后若仍处新群系再温和补现
+  combat-quiet-ms: 6500
+  # 专注挖掘/建造窗口（毫秒）：高频挖方块/放方块时自动将大标题降级为不挡准星的轻语提示或静默
+  mining-building-focus-ms: 2800
+
+fatigue:
+  # 感官疲劳指数衰减时间常数 tau（毫秒）：替代生硬冷却，平滑控制展示密度
+  decay-tau-ms: 36000.0
+  # 电影级 Title 增加的疲劳值
+  cinematic-cost: 0.55
+  # 轻语级 ActionBar 增加的疲劳值
+  whisper-cost: 0.20
+  # 当疲劳高于此阈值时，普通跨生态群系自动从中央大标题降级为底部轻语（传送/初见地标/主动查看不受限）
+  cinematic-ceiling: 0.62
+  # 当疲劳高于此阈值时，次要同生态亚群系完全静默
+  whisper-ceiling: 0.88
+
+intent:
+  # 隐式「驻足环顾」意图识别：当某新群系曾被抑制/降级，玩家停下脚步并水平转动视角欣赏风景时自动温和浮现
+  sightseeing-enabled: true
+  sightseeing-max-speed-bps: 1.35
+  sightseeing-accumulated-yaw-deg: 78.0
+  sightseeing-min-unannounced-ms: 25000
+  # 手持指南针 / 望远镜 / 地图 时的原生 RPG 群系感知提示
+  tool-peek-enabled: true
+  # 潜行并仰望天空（Pitch <= -68° 保持 0.8 秒）主动唤出当前群系全息卡片
+  sky-gaze-gesture-enabled: true
+  sky-gaze-hold-ms: 800
+  sky-gaze-cooldown-ms: 5000
+
+presentation:
+  # 声音总开关与音量倍率（使用 AMBIENT 环境音通道，尊重玩家客户端环境音滑条）
+  sound-enabled: true
+  master-volume-scale: 1.0
+  # 视野边缘微粒子开关（仅对触发玩家本人可见，不干扰他人）
+  particles-enabled: true
+  # Title 动画时间（毫秒）：舒缓呼吸感
+  title-fade-in-ms: 550
+  title-stay-ms: 2150
+  title-fade-out-ms: 950
